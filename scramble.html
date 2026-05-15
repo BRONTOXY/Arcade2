@@ -1,0 +1,633 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Word Scramble — Arcade Parlor</title>
+<link href="https://fonts.googleapis.com/css2?family=Boogaloo&family=Quicksand:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --cream: #fdf6ec;
+    --coral: #ff6b6b;
+    --yellow: #ffd93d;
+    --mint: #6bcb77;
+    --blue: #4d96ff;
+    --dark: #2d2d2d;
+    --soft: #f0e6d3;
+    --border: #e8d5be;
+    --red: #e53e3e;
+  }
+
+  body {
+    font-family: 'Quicksand', sans-serif;
+    background-color: var(--cream);
+    color: var(--dark);
+    min-height: 100vh;
+  }
+
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image: radial-gradient(circle, rgba(255,107,107,0.1) 2px, transparent 2px);
+    background-size: 32px 32px;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  header {
+    position: relative;
+    z-index: 10;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 1rem 2rem;
+    background: var(--coral);
+    border-bottom: 3px solid var(--dark);
+    box-shadow: 0 4px 0 var(--dark);
+  }
+
+  .back-btn {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    color: rgba(255,255,255,0.85);
+    text-decoration: none;
+    font-size: 0.9rem;
+    font-weight: 700;
+    transition: color 0.15s;
+  }
+  .back-btn:hover { color: var(--yellow); }
+
+  .logo {
+    font-family: 'Boogaloo', cursive;
+    font-size: 1.3rem;
+    color: #fff;
+    letter-spacing: 2px;
+  }
+
+  .group-btn {
+    background: var(--yellow);
+    border: 2px solid var(--dark);
+    color: var(--dark);
+    padding: 0.4rem 1rem;
+    border-radius: 30px;
+    font-family: 'Quicksand', sans-serif;
+    font-size: 0.85rem;
+    font-weight: 700;
+    cursor: pointer;
+    box-shadow: 2px 2px 0 var(--dark);
+    transition: transform 0.1s, box-shadow 0.1s;
+  }
+  .group-btn:hover { transform: translate(-1px,-1px); box-shadow: 3px 3px 0 var(--dark); }
+
+  main {
+    position: relative;
+    z-index: 1;
+    max-width: 580px;
+    margin: 0 auto;
+    padding: 2.5rem 1.5rem 4rem;
+  }
+
+  .game-header { text-align: center; margin-bottom: 2rem; }
+  .game-badge {
+    display: inline-block;
+    background: var(--coral);
+    color: #fff;
+    border: 2px solid var(--dark);
+    border-radius: 20px;
+    padding: 0.25rem 1rem;
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    margin-bottom: 0.6rem;
+    box-shadow: 2px 2px 0 var(--dark);
+  }
+  .game-header h1 {
+    font-family: 'Boogaloo', cursive;
+    font-size: 2.2rem;
+    letter-spacing: 2px;
+  }
+
+  /* STATS */
+  .stats {
+    display: flex;
+    gap: 0.8rem;
+    margin-bottom: 1.5rem;
+  }
+  .stat-box {
+    flex: 1;
+    background: #fff;
+    border: 2px solid var(--border);
+    border-radius: 14px;
+    padding: 0.7rem;
+    text-align: center;
+    box-shadow: 2px 2px 0 var(--border);
+  }
+  .stat-box .slabel { font-size: 0.65rem; font-weight: 700; letter-spacing: 1.5px; text-transform: uppercase; color: #bbb; margin-bottom: 3px; }
+  .stat-box .svalue { font-family: 'Boogaloo', cursive; font-size: 1.5rem; color: var(--dark); }
+  .stat-box .svalue.coral { color: var(--coral); }
+  .stat-box .svalue.mint { color: var(--mint); }
+  .svalue.timer-low { color: var(--red) !important; animation: pulse 0.5s infinite alternate; }
+  @keyframes pulse { from { transform: scale(1); } to { transform: scale(1.1); } }
+
+  /* TIMER BAR */
+  .timer-wrap {
+    background: var(--soft);
+    border: 2px solid var(--border);
+    border-radius: 10px;
+    height: 12px;
+    margin-bottom: 1.5rem;
+    overflow: hidden;
+  }
+  .timer-bar {
+    height: 100%;
+    background: linear-gradient(90deg, var(--mint), var(--yellow));
+    border-radius: 10px;
+    transition: width 1s linear, background 0.5s;
+    width: 100%;
+  }
+  .timer-bar.low { background: linear-gradient(90deg, var(--red), var(--coral)); }
+
+  /* HINT */
+  .hint-box {
+    text-align: center;
+    margin-bottom: 0.8rem;
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: #aaa;
+  }
+  .hint-box span { color: var(--blue); font-weight: 700; }
+
+  /* SCRAMBLED WORD */
+  .scramble-display {
+    background: #fff;
+    border: 2.5px solid var(--dark);
+    border-radius: 18px;
+    padding: 1.8rem;
+    text-align: center;
+    margin-bottom: 1.3rem;
+    box-shadow: 4px 4px 0 var(--dark);
+    position: relative;
+    overflow: hidden;
+  }
+  .scramble-display::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 5px;
+    background: var(--coral);
+  }
+
+  .scramble-label {
+    font-size: 0.7rem;
+    font-weight: 700;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: #bbb;
+    margin-bottom: 0.8rem;
+  }
+
+  .scramble-letters {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+
+  .letter-tile {
+    width: 48px; height: 52px;
+    background: var(--yellow);
+    border: 2.5px solid var(--dark);
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Boogaloo', cursive;
+    font-size: 1.5rem;
+    box-shadow: 2px 2px 0 var(--dark);
+    animation: tileIn 0.3s cubic-bezier(0.34,1.56,0.64,1) both;
+  }
+  @keyframes tileIn { from { transform: scale(0) rotate(-15deg); opacity: 0; } to { transform: scale(1) rotate(0); opacity: 1; } }
+
+  /* INPUT AREA */
+  .input-area {
+    display: flex;
+    gap: 0.7rem;
+    margin-bottom: 0.8rem;
+  }
+
+  .guess-input {
+    flex: 1;
+    background: #fff;
+    border: 2.5px solid var(--dark);
+    border-radius: 14px;
+    padding: 0.85rem 1.2rem;
+    font-family: 'Boogaloo', cursive;
+    font-size: 1.3rem;
+    color: var(--dark);
+    outline: none;
+    letter-spacing: 4px;
+    box-shadow: 3px 3px 0 var(--border);
+    transition: box-shadow 0.1s, border-color 0.1s;
+    text-transform: uppercase;
+  }
+  .guess-input:focus { border-color: var(--coral); box-shadow: 3px 3px 0 var(--coral); }
+  .guess-input.correct { border-color: var(--mint); box-shadow: 3px 3px 0 var(--mint); background: rgba(107,203,119,0.08); }
+  .guess-input.wrong { border-color: var(--red); box-shadow: 3px 3px 0 var(--red); animation: shake 0.35s ease; }
+  @keyframes shake {
+    0%,100% { transform: translateX(0); }
+    20% { transform: translateX(-6px); }
+    40% { transform: translateX(6px); }
+    60% { transform: translateX(-4px); }
+    80% { transform: translateX(4px); }
+  }
+
+  .submit-btn {
+    background: var(--coral);
+    border: 2.5px solid var(--dark);
+    color: #fff;
+    padding: 0.85rem 1.5rem;
+    border-radius: 14px;
+    font-family: 'Boogaloo', cursive;
+    font-size: 1.1rem;
+    cursor: pointer;
+    box-shadow: 3px 3px 0 var(--dark);
+    transition: transform 0.1s, box-shadow 0.1s;
+    white-space: nowrap;
+  }
+  .submit-btn:hover { transform: translate(-1px,-1px); box-shadow: 4px 4px 0 var(--dark); }
+  .submit-btn:active { transform: translate(2px,2px); box-shadow: 1px 1px 0 var(--dark); }
+
+  .feedback {
+    text-align: center;
+    font-weight: 700;
+    font-size: 0.95rem;
+    min-height: 22px;
+    margin-bottom: 0.8rem;
+  }
+  .feedback.correct { color: var(--mint); }
+  .feedback.wrong { color: var(--red); }
+  .feedback.timeout { color: var(--blue); }
+
+  .action-row {
+    display: flex;
+    gap: 0.7rem;
+  }
+
+  .skip-btn {
+    flex: 1;
+    background: var(--soft);
+    border: 2px solid var(--border);
+    color: #aaa;
+    padding: 0.75rem;
+    border-radius: 12px;
+    font-family: 'Quicksand', sans-serif;
+    font-size: 0.88rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .skip-btn:hover { border-color: var(--dark); color: var(--dark); }
+
+  .hint-btn {
+    flex: 1;
+    background: var(--soft);
+    border: 2px solid var(--border);
+    color: var(--blue);
+    padding: 0.75rem;
+    border-radius: 12px;
+    font-family: 'Quicksand', sans-serif;
+    font-size: 0.88rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .hint-btn:hover { background: rgba(77,150,255,0.1); border-color: var(--blue); }
+  .hint-btn:disabled { opacity: 0.35; cursor: not-allowed; }
+
+  /* RESULT */
+  #result-screen {
+    display: none;
+    background: #fff;
+    border: 3px solid var(--dark);
+    border-radius: 22px;
+    padding: 2.5rem 2rem;
+    text-align: center;
+    box-shadow: 6px 6px 0 var(--dark);
+  }
+  .result-big { font-family: 'Boogaloo', cursive; font-size: 4rem; color: var(--coral); line-height: 1; margin-bottom: 0.3rem; }
+  .result-sub { color: #bbb; font-size: 0.8rem; letter-spacing: 2px; font-weight: 700; text-transform: uppercase; margin-bottom: 0.6rem; }
+  .result-msg { font-size: 1rem; font-weight: 700; color: #7a6a5a; margin-bottom: 2rem; }
+  .result-btns { display: flex; gap: 0.8rem; justify-content: center; }
+  .play-again-btn {
+    background: var(--coral); color: #fff;
+    border: 2.5px solid var(--dark);
+    padding: 0.75rem 1.8rem; border-radius: 12px;
+    font-family: 'Boogaloo', cursive; font-size: 1rem; cursor: pointer;
+    box-shadow: 3px 3px 0 var(--dark);
+    transition: transform 0.1s, box-shadow 0.1s;
+  }
+  .play-again-btn:hover { transform: translate(-1px,-1px); box-shadow: 4px 4px 0 var(--dark); }
+  .home-link {
+    background: var(--soft); color: var(--dark);
+    border: 2px solid var(--border);
+    padding: 0.75rem 1.8rem; border-radius: 12px;
+    font-family: 'Boogaloo', cursive; font-size: 1rem; cursor: pointer;
+    text-decoration: none; display: inline-flex; align-items: center;
+    transition: border-color 0.15s;
+  }
+  .home-link:hover { border-color: var(--dark); }
+
+  /* MODAL */
+  .modal-overlay {
+    display: none; position: fixed; inset: 0;
+    background: rgba(45,45,45,0.55); z-index: 999;
+    align-items: center; justify-content: center;
+  }
+  .modal-overlay.open { display: flex; }
+  .modal {
+    background: var(--cream); border: 3px solid var(--dark);
+    border-radius: 24px; padding: 2rem; max-width: 340px; width: 90%;
+    box-shadow: 8px 8px 0 var(--dark);
+    animation: bopIn 0.25s cubic-bezier(0.34,1.56,0.64,1);
+  }
+  @keyframes bopIn { from { transform: scale(0.7); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+  .modal-top { background: var(--coral); border: 2px solid var(--dark); border-radius: 14px; padding: 1rem; text-align: center; margin-bottom: 1.2rem; }
+  .modal-top h2 { font-family: 'Boogaloo', cursive; font-size: 1.3rem; color: #fff; letter-spacing: 2px; }
+  .modal-top p { color: rgba(255,255,255,0.75); font-size: 0.75rem; font-weight: 600; }
+  .members-list { list-style: none; display: flex; flex-direction: column; gap: 0.45rem; margin-bottom: 1.1rem; }
+  .members-list li {
+    display: flex; align-items: center; gap: 0.75rem;
+    background: #fff; border: 2px solid var(--border); border-radius: 10px;
+    padding: 0.5rem 0.85rem; font-size: 0.86rem; font-weight: 700;
+  }
+  .members-list li:hover { border-color: var(--coral); }
+  .avatar {
+    width: 30px; height: 30px; border-radius: 50%;
+    background: var(--yellow); border: 2px solid var(--dark);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 0.62rem; font-weight: 700; flex-shrink: 0; color: var(--dark);
+  }
+  .modal-close {
+    display: block; width: 100%; background: var(--dark); color: #fff;
+    border: none; padding: 0.65rem; border-radius: 12px;
+    font-family: 'Quicksand', sans-serif; font-size: 0.9rem; font-weight: 700;
+    cursor: pointer; box-shadow: 3px 3px 0 rgba(0,0,0,0.25); transition: transform 0.1s;
+  }
+  .modal-close:hover { transform: translateY(-1px); }
+</style>
+</head>
+<body>
+
+<header>
+  <a class="back-btn" href="index.html">&#8592; Home</a>
+  <div class="logo">ARCADE PARLOR</div>
+  <button class="group-btn" onclick="openModal()">&#128100; Group</button>
+</header>
+
+<main>
+  <div class="game-header">
+    <div class="game-badge">Game 01</div>
+    <h1>&#128288; Word Scramble</h1>
+  </div>
+
+  <div id="game-screen">
+    <div class="stats">
+      <div class="stat-box">
+        <div class="slabel">Score</div>
+        <div class="svalue coral" id="score">0</div>
+      </div>
+      <div class="stat-box">
+        <div class="slabel">Round</div>
+        <div class="svalue" id="round">1 / 10</div>
+      </div>
+      <div class="stat-box">
+        <div class="slabel">Time</div>
+        <div class="svalue" id="timer">20</div>
+      </div>
+    </div>
+
+    <div class="timer-wrap"><div class="timer-bar" id="timer-bar"></div></div>
+
+    <div class="hint-box">Category: <span id="category">—</span></div>
+
+    <div class="scramble-display">
+      <div class="scramble-label">Unscramble This Word</div>
+      <div class="scramble-letters" id="scramble-letters"></div>
+    </div>
+
+    <div class="input-area">
+      <input class="guess-input" type="text" id="guess-input" placeholder="Your answer..." maxlength="15" autocomplete="off" autocorrect="off" spellcheck="false" />
+      <button class="submit-btn" onclick="checkGuess()">CHECK</button>
+    </div>
+
+    <div class="feedback" id="feedback"></div>
+
+    <div class="action-row">
+      <button class="hint-btn" id="hint-btn" onclick="showHint()">&#128161; Hint (-5pts)</button>
+      <button class="skip-btn" onclick="skipWord()">Skip &#8594;</button>
+    </div>
+  </div>
+
+  <div id="result-screen">
+    <div style="font-size:3.5rem;margin-bottom:0.5rem" id="result-emoji">🎉</div>
+    <div class="result-big" id="final-score">0</div>
+    <div class="result-sub">points scored</div>
+    <div class="result-msg" id="result-msg">Good game!</div>
+    <div class="result-btns">
+      <button class="play-again-btn" onclick="startGame()">Play Again</button>
+      <a class="home-link" href="index.html">&#8592; Home</a>
+    </div>
+  </div>
+</main>
+
+<!-- MODAL -->
+<div class="modal-overlay" id="modal" onclick="closeModalOut(event)">
+  <div class="modal">
+    <div class="modal-top"><h2>&#128100; OUR GROUP</h2><p>The awesome team behind this</p></div>
+    <ul class="members-list">
+      <li><div class="avatar">JB</div> Jordan Baguiwan</li>
+      <li><div class="avatar">FB</div> Femelyn Batinggal</li>
+      <li><div class="avatar">MP</div> Mary Jhane Pasipas</li>
+      <li><div class="avatar">FB</div> Fritz Blance</li>
+      <li><div class="avatar">NA</div> Nilma Allaga</li>
+      <li><div class="avatar">JY</div> Jhonrey Yogyog</li>
+    </ul>
+    <button class="modal-close" onclick="closeModal()">Close</button>
+  </div>
+</div>
+
+<script>
+function openModal() { document.getElementById('modal').classList.add('open'); }
+function closeModal() { document.getElementById('modal').classList.remove('open'); }
+function closeModalOut(e) { if (e.target.id === 'modal') closeModal(); }
+
+const wordBank = [
+  { word: 'APPLE',    category: 'Fruit' },
+  { word: 'SCHOOL',   category: 'Place' },
+  { word: 'TIGER',    category: 'Animal' },
+  { word: 'BRIDGE',   category: 'Structure' },
+  { word: 'CLOUD',    category: 'Nature' },
+  { word: 'PENCIL',   category: 'Object' },
+  { word: 'GARDEN',   category: 'Place' },
+  { word: 'DOLPHIN',  category: 'Animal' },
+  { word: 'PLANET',   category: 'Space' },
+  { word: 'CANDLE',   category: 'Object' },
+  { word: 'MANGO',    category: 'Fruit' },
+  { word: 'FOREST',   category: 'Nature' },
+  { word: 'RABBIT',   category: 'Animal' },
+  { word: 'BOTTLE',   category: 'Object' },
+  { word: 'SUNSET',   category: 'Nature' },
+];
+
+let words, wIndex, score, totalRounds, timerInterval, timeLeft, hintUsed;
+
+const MAX_TIME = 20;
+const ROUNDS = 10;
+
+function scramble(word) {
+  let arr = word.split('');
+  do { arr.sort(() => Math.random() - 0.5); } while (arr.join('') === word);
+  return arr.join('');
+}
+
+function startGame() {
+  words = [...wordBank].sort(() => Math.random() - 0.5).slice(0, ROUNDS);
+  wIndex = 0; score = 0; hintUsed = false;
+  document.getElementById('result-screen').style.display = 'none';
+  document.getElementById('game-screen').style.display = 'block';
+  loadWord();
+}
+
+function loadWord() {
+  clearInterval(timerInterval);
+  hintUsed = false;
+  if (wIndex >= ROUNDS) { endGame(); return; }
+
+  const { word, category } = words[wIndex];
+  const scrambled = scramble(word);
+
+  document.getElementById('round').textContent = (wIndex + 1) + ' / ' + ROUNDS;
+  document.getElementById('score').textContent = score;
+  document.getElementById('category').textContent = category;
+  document.getElementById('feedback').textContent = '';
+  document.getElementById('feedback').className = 'feedback';
+  document.getElementById('hint-btn').disabled = false;
+
+  const input = document.getElementById('guess-input');
+  input.value = '';
+  input.className = 'guess-input';
+  input.focus();
+
+  // Render tiles
+  const container = document.getElementById('scramble-letters');
+  container.innerHTML = '';
+  scrambled.split('').forEach((ch, i) => {
+    const tile = document.createElement('div');
+    tile.className = 'letter-tile';
+    tile.textContent = ch;
+    tile.style.animationDelay = (i * 0.06) + 's';
+    container.appendChild(tile);
+  });
+
+  // Timer
+  timeLeft = MAX_TIME;
+  updateTimerUI();
+  timerInterval = setInterval(() => {
+    timeLeft--;
+    updateTimerUI();
+    if (timeLeft <= 0) {
+      clearInterval(timerInterval);
+      timesUp();
+    }
+  }, 1000);
+}
+
+function updateTimerUI() {
+  const pct = (timeLeft / MAX_TIME) * 100;
+  const bar = document.getElementById('timer-bar');
+  const timerEl = document.getElementById('timer');
+  bar.style.width = pct + '%';
+  timerEl.textContent = timeLeft;
+  if (timeLeft <= 6) {
+    bar.classList.add('low');
+    timerEl.classList.add('timer-low');
+  } else {
+    bar.classList.remove('low');
+    timerEl.classList.remove('timer-low');
+  }
+}
+
+function checkGuess() {
+  const input = document.getElementById('guess-input');
+  const guess = input.value.trim().toUpperCase();
+  const correct = words[wIndex].word;
+  const fb = document.getElementById('feedback');
+
+  if (!guess) return;
+
+  if (guess === correct) {
+    input.className = 'guess-input correct';
+    fb.textContent = '✔ Correct! +' + (hintUsed ? 5 : 10) + ' points';
+    fb.className = 'feedback correct';
+    score += hintUsed ? 5 : 10;
+    clearInterval(timerInterval);
+    setTimeout(() => { wIndex++; loadWord(); }, 900);
+  } else {
+    input.className = 'guess-input wrong';
+    fb.textContent = '✘ Not quite! Try again.';
+    fb.className = 'feedback wrong';
+    setTimeout(() => { input.className = 'guess-input'; }, 600);
+    input.value = '';
+  }
+}
+
+function showHint() {
+  if (hintUsed) return;
+  hintUsed = true;
+  const word = words[wIndex].word;
+  const fb = document.getElementById('feedback');
+  fb.textContent = '💡 Hint: First letter is "' + word[0] + '"  (bonus reduced to +5)';
+  fb.className = 'feedback';
+  document.getElementById('hint-btn').disabled = true;
+}
+
+function skipWord() {
+  clearInterval(timerInterval);
+  const fb = document.getElementById('feedback');
+  fb.textContent = 'Skipped! The word was: ' + words[wIndex].word;
+  fb.className = 'feedback timeout';
+  setTimeout(() => { wIndex++; loadWord(); }, 1100);
+}
+
+function timesUp() {
+  const fb = document.getElementById('feedback');
+  fb.textContent = "⏰ Time's up! The word was: " + words[wIndex].word;
+  fb.className = 'feedback timeout';
+  setTimeout(() => { wIndex++; loadWord(); }, 1200);
+}
+
+function endGame() {
+  clearInterval(timerInterval);
+  document.getElementById('game-screen').style.display = 'none';
+  document.getElementById('result-screen').style.display = 'block';
+  document.getElementById('final-score').textContent = score;
+  const max = ROUNDS * 10;
+  const pct = score / max;
+  const emojis = ['😅','😬','🙂','😊','🎉','🏆'];
+  const msgs = ['Keep practicing!', 'Getting there!', 'Solid effort!', 'Well done!', 'Excellent!', 'Perfect!'];
+  const idx = Math.min(Math.floor(pct * 5), 5);
+  document.getElementById('result-emoji').textContent = emojis[idx];
+  document.getElementById('result-msg').textContent = msgs[idx] + ' You scored ' + score + ' out of ' + max + ' possible points.';
+}
+
+document.getElementById('guess-input').addEventListener('keydown', e => { if (e.key === 'Enter') checkGuess(); });
+
+startGame();
+</script>
+</body>
+</html>

@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Arcade Parlor</title>
+<link href="https://fonts.googleapis.com/css2?family=Boogaloo&family=Quicksand:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --cream: #fdf6ec;
+    --coral: #ff6b6b;
+    --yellow: #ffd93d;
+    --mint: #6bcb77;
+    --blue: #4d96ff;
+    --dark: #2d2d2d;
+    --soft: #f0e6d3;
+    --border: #e8d5be;
+  }
+
+  body {
+    font-family: 'Quicksand', sans-serif;
+    background-color: var(--cream);
+    color: var(--dark);
+    min-height: 100vh;
+    position: relative;
+    overflow-x: hidden;
+  }
+
+  /* POLKA DOT BG */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image: radial-gradient(circle, rgba(255,107,107,0.12) 2px, transparent 2px);
+    background-size: 32px 32px;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  header {
+    position: relative;
+    z-index: 10;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 1rem 2.5rem;
+    background: var(--coral);
+    border-bottom: 3px solid var(--dark);
+    box-shadow: 0 4px 0 var(--dark);
+  }
+
+  .logo {
+    font-family: 'Boogaloo', cursive;
+    font-size: 1.8rem;
+    color: #fff;
+    letter-spacing: 2px;
+    text-shadow: 2px 2px 0 rgba(0,0,0,0.2);
+  }
+
+  .logo span { color: var(--yellow); }
+
+  .group-btn {
+    background: var(--yellow);
+    border: 2.5px solid var(--dark);
+    color: var(--dark);
+    padding: 0.5rem 1.3rem;
+    border-radius: 30px;
+    font-family: 'Quicksand', sans-serif;
+    font-size: 0.9rem;
+    font-weight: 700;
+    cursor: pointer;
+    box-shadow: 3px 3px 0 var(--dark);
+    transition: transform 0.1s, box-shadow 0.1s;
+  }
+  .group-btn:hover { transform: translate(-1px, -1px); box-shadow: 4px 4px 0 var(--dark); }
+  .group-btn:active { transform: translate(2px, 2px); box-shadow: 1px 1px 0 var(--dark); }
+
+  /* HERO */
+  .hero {
+    position: relative;
+    z-index: 1;
+    text-align: center;
+    padding: 4rem 2rem 2rem;
+  }
+
+  .hero-badge {
+    display: inline-block;
+    background: var(--yellow);
+    border: 2px solid var(--dark);
+    border-radius: 20px;
+    padding: 0.3rem 1.1rem;
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    margin-bottom: 1rem;
+    box-shadow: 2px 2px 0 var(--dark);
+  }
+
+  .hero h1 {
+    font-family: 'Boogaloo', cursive;
+    font-size: clamp(2.5rem, 7vw, 4.5rem);
+    line-height: 1.05;
+    color: var(--dark);
+    margin-bottom: 0.8rem;
+  }
+
+  .hero h1 .highlight {
+    color: var(--coral);
+    -webkit-text-stroke: 1px var(--dark);
+  }
+
+  .hero p {
+    color: #7a6a5a;
+    font-size: 1rem;
+    max-width: 400px;
+    margin: 0 auto 3rem;
+    font-weight: 600;
+  }
+
+  /* GAME CARDS */
+  .games-grid {
+    position: relative;
+    z-index: 1;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 1.8rem;
+    max-width: 780px;
+    margin: 0 auto;
+    padding: 0 2rem 5rem;
+  }
+
+  .game-card {
+    background: #fff;
+    border: 2.5px solid var(--dark);
+    border-radius: 20px;
+    padding: 2rem;
+    text-decoration: none;
+    color: var(--dark);
+    display: block;
+    box-shadow: 5px 5px 0 var(--dark);
+    transition: transform 0.12s, box-shadow 0.12s;
+    position: relative;
+    overflow: hidden;
+  }
+  .game-card:hover { transform: translate(-3px, -3px); box-shadow: 8px 8px 0 var(--dark); }
+  .game-card:active { transform: translate(3px, 3px); box-shadow: 2px 2px 0 var(--dark); }
+
+  .card-stripe {
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 8px;
+    border-radius: 20px 20px 0 0;
+  }
+  .stripe-coral { background: var(--coral); }
+  .stripe-blue { background: var(--blue); }
+
+  .card-number {
+    font-family: 'Boogaloo', cursive;
+    font-size: 0.85rem;
+    letter-spacing: 2px;
+    color: #bbb;
+    margin-bottom: 0.5rem;
+    margin-top: 0.3rem;
+  }
+
+  .card-icon { font-size: 3rem; margin-bottom: 0.8rem; display: block; }
+
+  .game-card h2 {
+    font-family: 'Boogaloo', cursive;
+    font-size: 1.6rem;
+    margin-bottom: 0.5rem;
+    letter-spacing: 1px;
+  }
+
+  .game-card p {
+    font-size: 0.88rem;
+    color: #7a6a5a;
+    line-height: 1.6;
+    font-weight: 600;
+    margin-bottom: 1.5rem;
+  }
+
+  .play-tag {
+    display: inline-block;
+    background: var(--soft);
+    border: 1.5px solid var(--border);
+    border-radius: 20px;
+    padding: 0.35rem 1rem;
+    font-size: 0.8rem;
+    font-weight: 700;
+    color: var(--coral);
+    transition: background 0.2s;
+  }
+  .game-card:hover .play-tag { background: var(--coral); color: #fff; border-color: var(--coral); }
+
+  /* DECORATIVE SHAPES */
+  .deco {
+    position: fixed;
+    pointer-events: none;
+    z-index: 0;
+  }
+  .deco-1 {
+    width: 180px; height: 180px;
+    border-radius: 50%;
+    background: rgba(255,217,61,0.15);
+    top: -60px; right: -60px;
+    border: 3px dashed rgba(255,107,107,0.2);
+  }
+  .deco-2 {
+    width: 120px; height: 120px;
+    border-radius: 50%;
+    background: rgba(77,150,255,0.1);
+    bottom: 80px; left: -40px;
+    border: 3px dashed rgba(77,150,255,0.2);
+  }
+
+  footer {
+    position: relative;
+    z-index: 1;
+    text-align: center;
+    padding: 1.2rem;
+    border-top: 2px dashed var(--border);
+    color: #bbb;
+    font-size: 0.8rem;
+    font-weight: 600;
+  }
+
+  /* MODAL */
+  .modal-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(45,45,45,0.6);
+    z-index: 999;
+    align-items: center;
+    justify-content: center;
+  }
+  .modal-overlay.open { display: flex; }
+
+  .modal {
+    background: var(--cream);
+    border: 3px solid var(--dark);
+    border-radius: 24px;
+    padding: 2rem;
+    max-width: 360px;
+    width: 90%;
+    box-shadow: 8px 8px 0 var(--dark);
+    animation: bopIn 0.25s cubic-bezier(0.34,1.56,0.64,1);
+  }
+  @keyframes bopIn { from { transform: scale(0.7); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+
+  .modal-top {
+    background: var(--coral);
+    border: 2px solid var(--dark);
+    border-radius: 14px;
+    padding: 1rem;
+    text-align: center;
+    margin-bottom: 1.2rem;
+  }
+  .modal-top h2 {
+    font-family: 'Boogaloo', cursive;
+    font-size: 1.4rem;
+    color: #fff;
+    letter-spacing: 2px;
+  }
+  .modal-top p { color: rgba(255,255,255,0.75); font-size: 0.78rem; font-weight: 600; }
+
+  .members-list { list-style: none; display: flex; flex-direction: column; gap: 0.5rem; margin-bottom: 1.2rem; }
+  .members-list li {
+    display: flex; align-items: center; gap: 0.8rem;
+    background: #fff;
+    border: 2px solid var(--border);
+    border-radius: 12px;
+    padding: 0.55rem 0.9rem;
+    font-size: 0.88rem; font-weight: 700;
+    transition: border-color 0.15s;
+  }
+  .members-list li:hover { border-color: var(--coral); }
+  .avatar {
+    width: 32px; height: 32px; border-radius: 50%;
+    background: var(--yellow);
+    border: 2px solid var(--dark);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 0.65rem; font-weight: 700; flex-shrink: 0; color: var(--dark);
+  }
+
+  .modal-close {
+    display: block; width: 100%;
+    background: var(--dark); color: #fff;
+    border: none; padding: 0.7rem;
+    border-radius: 12px;
+    font-family: 'Quicksand', sans-serif; font-size: 0.9rem; font-weight: 700;
+    cursor: pointer;
+    box-shadow: 3px 3px 0 rgba(0,0,0,0.3);
+    transition: transform 0.1s;
+  }
+  .modal-close:hover { transform: translateY(-1px); }
+</style>
+</head>
+<body>
+
+<div class="deco deco-1"></div>
+<div class="deco deco-2"></div>
+
+<header>
+  <div class="logo">ARCADE <span>PARLOR</span></div>
+  <button class="group-btn" onclick="openModal()">&#128100; Group</button>
+</header>
+
+<section class="hero">
+  <div class="hero-badge">&#127918; Pick a Game</div>
+  <h1>Let's <span class="highlight">Play!</span></h1>
+  <p>Two fun games waiting for you. Which one do you choose?</p>
+</section>
+
+<div class="games-grid">
+  <a class="game-card" href="scramble.html">
+    <div class="card-stripe stripe-coral"></div>
+    <div class="card-number">GAME 01</div>
+    <span class="card-icon">&#128288;</span>
+    <h2>Word Scramble</h2>
+    <p>Unscramble the jumbled letters to reveal the hidden word before time runs out!</p>
+    <span class="play-tag">Play Now &#8594;</span>
+  </a>
+
+  <a class="game-card" href="guessnumber.html">
+    <div class="card-stripe stripe-blue"></div>
+    <div class="card-number">GAME 02</div>
+    <span class="card-icon">&#127919;</span>
+    <h2>Number Guess</h2>
+    <p>Think of a number — can you guess the secret number between 1 and 100 in time?</p>
+    <span class="play-tag">Play Now &#8594;</span>
+  </a>
+</div>
+
+<footer>Arcade Parlor &mdash; Group Project</footer>
+
+<!-- MODAL -->
+<div class="modal-overlay" id="modal" onclick="closeModalOut(event)">
+  <div class="modal">
+    <div class="modal-top">
+      <h2>&#128100; OUR GROUP</h2>
+      <p>The awesome team behind this</p>
+    </div>
+    <ul class="members-list">
+      <li><div class="avatar">JB</div> Jordan Baguiwan</li>
+      <li><div class="avatar">FB</div> Femelyn Batinggal</li>
+      <li><div class="avatar">MP</div> Mary Jhane Pasipas</li>
+      <li><div class="avatar">FB</div> Fritz Blance</li>
+      <li><div class="avatar">NA</div> Nilma Allaga</li>
+      <li><div class="avatar">JY</div> Jhonrey Yogyog</li>
+    </ul>
+    <button class="modal-close" onclick="closeModal()">Close</button>
+  </div>
+</div>
+
+<script>
+  function openModal() { document.getElementById('modal').classList.add('open'); }
+  function closeModal() { document.getElementById('modal').classList.remove('open'); }
+  function closeModalOut(e) { if (e.target.id === 'modal') closeModal(); }
+</script>
+</body>
+</html>

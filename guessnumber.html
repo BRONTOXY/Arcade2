@@ -1,0 +1,489 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Number Guess — Arcade Parlor</title>
+<link href="https://fonts.googleapis.com/css2?family=Boogaloo&family=Quicksand:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --cream: #fdf6ec;
+    --coral: #ff6b6b;
+    --yellow: #ffd93d;
+    --mint: #6bcb77;
+    --blue: #4d96ff;
+    --dark: #2d2d2d;
+    --soft: #f0e6d3;
+    --border: #e8d5be;
+    --red: #e53e3e;
+  }
+
+  body {
+    font-family: 'Quicksand', sans-serif;
+    background-color: var(--cream);
+    color: var(--dark);
+    min-height: 100vh;
+  }
+
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image: radial-gradient(circle, rgba(77,150,255,0.1) 2px, transparent 2px);
+    background-size: 32px 32px;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  header {
+    position: relative;
+    z-index: 10;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 1rem 2rem;
+    background: var(--blue);
+    border-bottom: 3px solid var(--dark);
+    box-shadow: 0 4px 0 var(--dark);
+  }
+
+  .back-btn {
+    display: flex; align-items: center; gap: 0.4rem;
+    color: rgba(255,255,255,0.85); text-decoration: none;
+    font-size: 0.9rem; font-weight: 700; transition: color 0.15s;
+  }
+  .back-btn:hover { color: var(--yellow); }
+
+  .logo { font-family: 'Boogaloo', cursive; font-size: 1.3rem; color: #fff; letter-spacing: 2px; }
+
+  .group-btn {
+    background: var(--yellow); border: 2px solid var(--dark); color: var(--dark);
+    padding: 0.4rem 1rem; border-radius: 30px;
+    font-family: 'Quicksand', sans-serif; font-size: 0.85rem; font-weight: 700;
+    cursor: pointer; box-shadow: 2px 2px 0 var(--dark);
+    transition: transform 0.1s, box-shadow 0.1s;
+  }
+  .group-btn:hover { transform: translate(-1px,-1px); box-shadow: 3px 3px 0 var(--dark); }
+
+  main {
+    position: relative; z-index: 1;
+    max-width: 520px; margin: 0 auto;
+    padding: 2.5rem 1.5rem 4rem;
+  }
+
+  .game-header { text-align: center; margin-bottom: 2rem; }
+  .game-badge {
+    display: inline-block; background: var(--blue); color: #fff;
+    border: 2px solid var(--dark); border-radius: 20px;
+    padding: 0.25rem 1rem; font-size: 0.72rem; font-weight: 700;
+    letter-spacing: 2px; text-transform: uppercase; margin-bottom: 0.6rem;
+    box-shadow: 2px 2px 0 var(--dark);
+  }
+  .game-header h1 { font-family: 'Boogaloo', cursive; font-size: 2.2rem; letter-spacing: 2px; }
+
+  /* DIFFICULTY */
+  .difficulty-row {
+    display: flex; gap: 0.6rem; justify-content: center; margin-bottom: 1.5rem;
+  }
+  .diff-btn {
+    background: #fff; border: 2px solid var(--border);
+    border-radius: 20px; padding: 0.4rem 1rem;
+    font-family: 'Quicksand', sans-serif; font-size: 0.82rem; font-weight: 700;
+    cursor: pointer; transition: all 0.15s; color: #aaa;
+  }
+  .diff-btn.active { border-color: var(--blue); color: var(--blue); background: rgba(77,150,255,0.08); box-shadow: 2px 2px 0 var(--blue); }
+
+  /* STATS */
+  .stats {
+    display: flex; gap: 0.8rem; margin-bottom: 1.5rem;
+  }
+  .stat-box {
+    flex: 1; background: #fff; border: 2px solid var(--border);
+    border-radius: 14px; padding: 0.7rem; text-align: center;
+    box-shadow: 2px 2px 0 var(--border);
+  }
+  .stat-box .slabel { font-size: 0.65rem; font-weight: 700; letter-spacing: 1.5px; text-transform: uppercase; color: #bbb; margin-bottom: 3px; }
+  .stat-box .svalue { font-family: 'Boogaloo', cursive; font-size: 1.5rem; color: var(--dark); }
+  .svalue.blue { color: var(--blue); }
+  .svalue.mint { color: var(--mint); }
+  .svalue.coral { color: var(--coral); }
+
+  /* RANGE DISPLAY */
+  .range-card {
+    background: #fff;
+    border: 2.5px solid var(--dark);
+    border-radius: 18px;
+    padding: 1.8rem;
+    text-align: center;
+    margin-bottom: 1.2rem;
+    box-shadow: 4px 4px 0 var(--dark);
+    position: relative;
+    overflow: hidden;
+  }
+  .range-card::before {
+    content: '';
+    position: absolute; top: 0; left: 0; right: 0;
+    height: 5px; background: var(--blue);
+  }
+
+  .range-label { font-size: 0.7rem; font-weight: 700; letter-spacing: 2px; text-transform: uppercase; color: #bbb; margin-bottom: 0.5rem; }
+  .range-values { font-family: 'Boogaloo', cursive; font-size: 2.5rem; color: var(--dark); letter-spacing: 4px; }
+  .range-arrow { color: var(--blue); margin: 0 0.3rem; }
+
+  /* PROGRESS BAR (shows how close you are) */
+  .closeness-wrap {
+    background: var(--soft); border: 2px solid var(--border); border-radius: 10px;
+    height: 16px; margin-bottom: 0.5rem; overflow: hidden; position: relative;
+  }
+  .closeness-fill {
+    height: 100%; border-radius: 10px;
+    background: linear-gradient(90deg, var(--blue), var(--mint));
+    transition: width 0.6s cubic-bezier(0.34,1.56,0.64,1);
+    width: 0%;
+  }
+  .closeness-label { text-align: center; font-size: 0.75rem; font-weight: 700; color: #aaa; margin-bottom: 1.2rem; }
+  .closeness-label span { color: var(--blue); }
+
+  /* HISTORY */
+  .history-wrap {
+    min-height: 42px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    justify-content: center;
+    margin-bottom: 1rem;
+  }
+  .guess-chip {
+    padding: 0.3rem 0.75rem;
+    border-radius: 20px;
+    font-size: 0.82rem;
+    font-weight: 700;
+    border: 1.5px solid;
+    animation: chipPop 0.2s cubic-bezier(0.34,1.56,0.64,1);
+  }
+  @keyframes chipPop { from { transform: scale(0); } to { transform: scale(1); } }
+  .chip-high { background: rgba(255,107,107,0.1); border-color: var(--coral); color: var(--coral); }
+  .chip-low  { background: rgba(77,150,255,0.1);  border-color: var(--blue);  color: var(--blue); }
+
+  /* INPUT */
+  .input-area { display: flex; gap: 0.7rem; margin-bottom: 0.8rem; }
+
+  .num-input {
+    flex: 1;
+    background: #fff; border: 2.5px solid var(--dark);
+    border-radius: 14px; padding: 0.85rem 1.2rem;
+    font-family: 'Boogaloo', cursive; font-size: 1.6rem;
+    color: var(--dark); outline: none; text-align: center;
+    box-shadow: 3px 3px 0 var(--border);
+    transition: box-shadow 0.1s, border-color 0.1s;
+    -moz-appearance: textfield;
+  }
+  .num-input::-webkit-inner-spin-button,
+  .num-input::-webkit-outer-spin-button { -webkit-appearance: none; }
+  .num-input:focus { border-color: var(--blue); box-shadow: 3px 3px 0 var(--blue); }
+  .num-input.correct { border-color: var(--mint); box-shadow: 3px 3px 0 var(--mint); }
+  .num-input.wrong { animation: shake 0.35s ease; }
+  @keyframes shake { 0%,100%{transform:translateX(0)} 20%{transform:translateX(-6px)} 40%{transform:translateX(6px)} 60%{transform:translateX(-4px)} 80%{transform:translateX(4px)} }
+
+  .guess-btn {
+    background: var(--blue); border: 2.5px solid var(--dark); color: #fff;
+    padding: 0.85rem 1.5rem; border-radius: 14px;
+    font-family: 'Boogaloo', cursive; font-size: 1.1rem;
+    cursor: pointer; box-shadow: 3px 3px 0 var(--dark);
+    transition: transform 0.1s, box-shadow 0.1s;
+  }
+  .guess-btn:hover { transform: translate(-1px,-1px); box-shadow: 4px 4px 0 var(--dark); }
+  .guess-btn:active { transform: translate(2px,2px); box-shadow: 1px 1px 0 var(--dark); }
+  .guess-btn:disabled { opacity: 0.35; cursor: not-allowed; transform: none; }
+
+  .feedback { text-align: center; font-weight: 700; font-size: 1rem; min-height: 26px; margin-bottom: 0.6rem; }
+  .feedback.high { color: var(--coral); }
+  .feedback.low  { color: var(--blue); }
+  .feedback.win  { color: var(--mint); }
+  .feedback.lose { color: var(--red); }
+
+  .new-game-btn {
+    display: block; width: 100%;
+    background: var(--soft); border: 2px solid var(--border); color: #aaa;
+    padding: 0.75rem; border-radius: 12px;
+    font-family: 'Quicksand', sans-serif; font-size: 0.9rem; font-weight: 700;
+    cursor: pointer; transition: all 0.15s;
+  }
+  .new-game-btn:hover { border-color: var(--dark); color: var(--dark); }
+
+  /* RESULT */
+  #result-screen {
+    display: none; background: #fff; border: 3px solid var(--dark);
+    border-radius: 22px; padding: 2.5rem 2rem; text-align: center;
+    box-shadow: 6px 6px 0 var(--dark);
+  }
+  .result-big { font-family: 'Boogaloo', cursive; font-size: 4rem; color: var(--blue); line-height: 1; margin-bottom: 0.3rem; }
+  .result-sub { color: #bbb; font-size: 0.8rem; letter-spacing: 2px; font-weight: 700; text-transform: uppercase; margin-bottom: 0.5rem; }
+  .result-msg { font-size: 0.95rem; font-weight: 700; color: #7a6a5a; margin-bottom: 2rem; }
+  .result-btns { display: flex; gap: 0.8rem; justify-content: center; }
+  .play-again-btn {
+    background: var(--blue); color: #fff; border: 2.5px solid var(--dark);
+    padding: 0.75rem 1.8rem; border-radius: 12px;
+    font-family: 'Boogaloo', cursive; font-size: 1rem; cursor: pointer;
+    box-shadow: 3px 3px 0 var(--dark); transition: transform 0.1s, box-shadow 0.1s;
+  }
+  .play-again-btn:hover { transform: translate(-1px,-1px); box-shadow: 4px 4px 0 var(--dark); }
+  .home-link {
+    background: var(--soft); color: var(--dark); border: 2px solid var(--border);
+    padding: 0.75rem 1.8rem; border-radius: 12px;
+    font-family: 'Boogaloo', cursive; font-size: 1rem;
+    text-decoration: none; display: inline-flex; align-items: center;
+    transition: border-color 0.15s;
+  }
+  .home-link:hover { border-color: var(--dark); }
+
+  /* MODAL */
+  .modal-overlay { display: none; position: fixed; inset: 0; background: rgba(45,45,45,0.55); z-index: 999; align-items: center; justify-content: center; }
+  .modal-overlay.open { display: flex; }
+  .modal {
+    background: var(--cream); border: 3px solid var(--dark); border-radius: 24px;
+    padding: 2rem; max-width: 340px; width: 90%;
+    box-shadow: 8px 8px 0 var(--dark);
+    animation: bopIn 0.25s cubic-bezier(0.34,1.56,0.64,1);
+  }
+  @keyframes bopIn { from { transform: scale(0.7); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+  .modal-top { background: var(--blue); border: 2px solid var(--dark); border-radius: 14px; padding: 1rem; text-align: center; margin-bottom: 1.2rem; }
+  .modal-top h2 { font-family: 'Boogaloo', cursive; font-size: 1.3rem; color: #fff; letter-spacing: 2px; }
+  .modal-top p { color: rgba(255,255,255,0.75); font-size: 0.75rem; font-weight: 600; }
+  .members-list { list-style: none; display: flex; flex-direction: column; gap: 0.45rem; margin-bottom: 1.1rem; }
+  .members-list li {
+    display: flex; align-items: center; gap: 0.75rem;
+    background: #fff; border: 2px solid var(--border); border-radius: 10px;
+    padding: 0.5rem 0.85rem; font-size: 0.86rem; font-weight: 700;
+  }
+  .members-list li:hover { border-color: var(--blue); }
+  .avatar { width: 30px; height: 30px; border-radius: 50%; background: var(--yellow); border: 2px solid var(--dark); display: flex; align-items: center; justify-content: center; font-size: 0.62rem; font-weight: 700; flex-shrink: 0; color: var(--dark); }
+  .modal-close { display: block; width: 100%; background: var(--dark); color: #fff; border: none; padding: 0.65rem; border-radius: 12px; font-family: 'Quicksand', sans-serif; font-size: 0.9rem; font-weight: 700; cursor: pointer; box-shadow: 3px 3px 0 rgba(0,0,0,0.25); transition: transform 0.1s; }
+  .modal-close:hover { transform: translateY(-1px); }
+</style>
+</head>
+<body>
+
+<header>
+  <a class="back-btn" href="index.html">&#8592; Home</a>
+  <div class="logo">ARCADE PARLOR</div>
+  <button class="group-btn" onclick="openModal()">&#128100; Group</button>
+</header>
+
+<main>
+  <div class="game-header">
+    <div class="game-badge">Game 02</div>
+    <h1>&#127919; Number Guess</h1>
+  </div>
+
+  <div class="difficulty-row">
+    <button class="diff-btn active" onclick="setDiff(this,'easy',100,10)">Easy (1–100)</button>
+    <button class="diff-btn" onclick="setDiff(this,'medium',200,8)">Medium (1–200)</button>
+    <button class="diff-btn" onclick="setDiff(this,'hard',500,6)">Hard (1–500)</button>
+  </div>
+
+  <div id="game-screen">
+    <div class="stats">
+      <div class="stat-box">
+        <div class="slabel">Guesses Left</div>
+        <div class="svalue blue" id="guesses-left">10</div>
+      </div>
+      <div class="stat-box">
+        <div class="slabel">Wins</div>
+        <div class="svalue mint" id="wins">0</div>
+      </div>
+      <div class="stat-box">
+        <div class="slabel">Best</div>
+        <div class="svalue coral" id="best-stat">--</div>
+      </div>
+    </div>
+
+    <div class="range-card">
+      <div class="range-label">Current Search Range</div>
+      <div class="range-values">
+        <span id="range-low">1</span>
+        <span class="range-arrow">&#8644;</span>
+        <span id="range-high">100</span>
+      </div>
+    </div>
+
+    <div class="closeness-wrap"><div class="closeness-fill" id="closeness-fill"></div></div>
+    <div class="closeness-label" id="closeness-label">Make your first guess!</div>
+
+    <div class="history-wrap" id="history"></div>
+
+    <div class="input-area">
+      <input class="num-input" type="number" id="num-input" placeholder="?" min="1" max="500" />
+      <button class="guess-btn" id="guess-btn" onclick="makeGuess()">GUESS</button>
+    </div>
+
+    <div class="feedback" id="feedback"></div>
+
+    <button class="new-game-btn" onclick="newRound()">&#8635; New Number</button>
+  </div>
+
+  <div id="result-screen">
+    <div style="font-size:3.5rem;margin-bottom:0.5rem" id="result-emoji">🎯</div>
+    <div class="result-big" id="final-result">WIN!</div>
+    <div class="result-sub" id="final-sub">You got it!</div>
+    <div class="result-msg" id="result-msg"></div>
+    <div class="result-btns">
+      <button class="play-again-btn" onclick="newRound()">Play Again</button>
+      <a class="home-link" href="index.html">&#8592; Home</a>
+    </div>
+  </div>
+</main>
+
+<!-- MODAL -->
+<div class="modal-overlay" id="modal" onclick="closeModalOut(event)">
+  <div class="modal">
+    <div class="modal-top"><h2>&#128100; OUR GROUP</h2><p>The awesome team behind this</p></div>
+    <ul class="members-list">
+      <li><div class="avatar">JB</div> Jordan Baguiwan</li>
+      <li><div class="avatar">FB</div> Femelyn Batinggal</li>
+      <li><div class="avatar">MP</div> Mary Jhane Pasipas</li>
+      <li><div class="avatar">FB</div> Fritz Blance</li>
+      <li><div class="avatar">NA</div> Nilma Allaga</li>
+      <li><div class="avatar">JY</div> Jhonrey Yogyog</li>
+    </ul>
+    <button class="modal-close" onclick="closeModal()">Close</button>
+  </div>
+</div>
+
+<script>
+function openModal() { document.getElementById('modal').classList.add('open'); }
+function closeModal() { document.getElementById('modal').classList.remove('open'); }
+function closeModalOut(e) { if (e.target.id === 'modal') closeModal(); }
+
+let secret, maxGuesses, maxNum, guessesLeft, rangeLow, rangeHigh, wins, bestGuesses;
+wins = 0; bestGuesses = null;
+
+// defaults
+maxNum = 100; maxGuesses = 10;
+
+function setDiff(btn, level, max, guesses) {
+  document.querySelectorAll('.diff-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  maxNum = max; maxGuesses = guesses;
+  newRound();
+}
+
+function newRound() {
+  secret = Math.floor(Math.random() * maxNum) + 1;
+  guessesLeft = maxGuesses;
+  rangeLow = 1; rangeHigh = maxNum;
+
+  document.getElementById('result-screen').style.display = 'none';
+  document.getElementById('game-screen').style.display = 'block';
+  document.getElementById('guesses-left').textContent = guessesLeft;
+  document.getElementById('wins').textContent = wins;
+  document.getElementById('best-stat').textContent = bestGuesses !== null ? bestGuesses : '--';
+  document.getElementById('range-low').textContent = rangeLow;
+  document.getElementById('range-high').textContent = rangeHigh;
+  document.getElementById('history').innerHTML = '';
+  document.getElementById('feedback').textContent = '';
+  document.getElementById('feedback').className = 'feedback';
+  document.getElementById('num-input').value = '';
+  document.getElementById('num-input').className = 'num-input';
+  document.getElementById('guess-btn').disabled = false;
+  document.getElementById('closeness-fill').style.width = '0%';
+  document.getElementById('closeness-label').innerHTML = 'Make your first guess! <span>(Range: 1–' + maxNum + ')</span>';
+  document.getElementById('num-input').focus();
+}
+
+function makeGuess() {
+  const input = document.getElementById('num-input');
+  const val = parseInt(input.value);
+  const fb = document.getElementById('feedback');
+
+  if (!val || val < 1 || val > maxNum) {
+    input.className = 'num-input wrong';
+    fb.textContent = 'Enter a number between 1 and ' + maxNum;
+    fb.className = 'feedback low';
+    setTimeout(() => input.className = 'num-input', 400);
+    return;
+  }
+
+  guessesLeft--;
+  document.getElementById('guesses-left').textContent = guessesLeft;
+
+  // Add to history
+  const chip = document.createElement('div');
+  chip.className = 'guess-chip ' + (val > secret ? 'chip-high' : val < secret ? 'chip-low' : '');
+  chip.textContent = val + (val > secret ? ' ▼' : val < secret ? ' ▲' : ' ✓');
+  document.getElementById('history').appendChild(chip);
+
+  // Closeness bar
+  const dist = Math.abs(val - secret);
+  const pct = Math.max(0, 100 - (dist / maxNum * 100));
+  document.getElementById('closeness-fill').style.width = pct + '%';
+  const warmth = dist === 0 ? '🔥 Exactly right!' : dist <= 5 ? '🔥 On fire! So close!' : dist <= 15 ? '♨️ Very warm!' : dist <= 30 ? '🌤 Getting warmer' : dist <= 60 ? '❄️ Cool' : '🧊 Ice cold!';
+  document.getElementById('closeness-label').innerHTML = '<span>' + warmth + '</span>';
+
+  if (val === secret) {
+    input.className = 'num-input correct';
+    fb.textContent = '🎯 YES! The number was ' + secret + '!';
+    fb.className = 'feedback win';
+    wins++;
+    const usedGuesses = maxGuesses - guessesLeft;
+    if (bestGuesses === null || usedGuesses < bestGuesses) bestGuesses = usedGuesses;
+    document.getElementById('guess-btn').disabled = true;
+    setTimeout(() => showResult(true, usedGuesses), 900);
+    return;
+  }
+
+  // Update range
+  if (val < secret) rangeLow = Math.max(rangeLow, val + 1);
+  else rangeHigh = Math.min(rangeHigh, val - 1);
+  document.getElementById('range-low').textContent = rangeLow;
+  document.getElementById('range-high').textContent = rangeHigh;
+
+  if (val > secret) {
+    fb.textContent = '📉 Too high! Go lower.';
+    fb.className = 'feedback high';
+  } else {
+    fb.textContent = '📈 Too low! Go higher.';
+    fb.className = 'feedback low';
+  }
+
+  input.className = 'num-input wrong';
+  setTimeout(() => input.className = 'num-input', 400);
+  input.value = '';
+  input.focus();
+
+  if (guessesLeft <= 0) {
+    fb.textContent = '💀 Out of guesses! It was ' + secret + '.';
+    fb.className = 'feedback lose';
+    document.getElementById('guess-btn').disabled = true;
+    setTimeout(() => showResult(false, maxGuesses), 900);
+  }
+}
+
+function showResult(won, guessCount) {
+  document.getElementById('game-screen').style.display = 'none';
+  document.getElementById('result-screen').style.display = 'block';
+  document.getElementById('wins').textContent = wins;
+  document.getElementById('best-stat').textContent = bestGuesses !== null ? bestGuesses : '--';
+
+  if (won) {
+    document.getElementById('result-emoji').textContent = guessCount <= 3 ? '🏆' : guessCount <= 6 ? '🎯' : '🙂';
+    document.getElementById('final-result').textContent = 'WIN!';
+    document.getElementById('final-sub').textContent = 'Guessed in ' + guessCount + ' tries';
+    const msgs = ['Unbelievable! You\'re a mind-reader!','Amazing! You nailed it fast!','Great guessing strategy!','Well done, you got there!'];
+    document.getElementById('result-msg').textContent = guessCount <= 2 ? msgs[0] : guessCount <= 4 ? msgs[1] : guessCount <= 6 ? msgs[2] : msgs[3];
+  } else {
+    document.getElementById('result-emoji').textContent = '💀';
+    document.getElementById('final-result').textContent = 'GAME OVER';
+    document.getElementById('final-sub').textContent = 'The number was ' + secret;
+    document.getElementById('result-msg').textContent = 'Out of guesses! Try a different strategy next time.';
+  }
+}
+
+document.getElementById('num-input').addEventListener('keydown', e => { if (e.key === 'Enter') makeGuess(); });
+
+newRound();
+</script>
+</body>
+</html>
